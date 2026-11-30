@@ -9,7 +9,8 @@ hotfixes of 30 October, on 1.0.0.3460, the patch of 31 October, and on
 the patch of 4 November, on 1.0.0.3549, the next day's, on 1.0.0.3576,
 game version 2.04.08, the patch of 6 November, on 1.0.0.3663, game
 game version 2.05.00, the patch of 13 November, on 1.0.0.3732, installed on
-19 November, and on 1.0.0.3840, game version 2.06.00, the patch of 26
+19 November, on 1.0.0.3840, game version 2.06.00, the patch of 26
+November, and on 1.0.0.3850, game version 2.06.01, the hotfix of 30
 November. Before
 release, Seth carried an outlaw through a map
 teleport with 1.0.3 and with 1.0.4 on 1.0.0.2976, did it again with the 3392
@@ -36,6 +37,10 @@ finder knows the new teleport prologue. On 26 November Seth loaded and
 unloaded a bounty on Broomy on 3840 with the 1.0.22 code plus that port, and
 the log said every address checked out. The 1.0.23 build itself is not tested
 in play.
+
+1.0.24 adds 3850, the 30 November hotfix. The hotfix changed one instruction
+in the client's copy of the catch check, so 1.0.23 stops on it. 1.0.24 has a
+set for 3850 and a finder that reads the new form. It is not tested in play.
 
 Without it the teleport goes through and the outlaw does not. Two separate
 things remove him during the confirm: the teleport releases the catch, and
