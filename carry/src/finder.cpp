@@ -90,6 +90,7 @@ namespace
         uint32_t guard = 0, je = 0, call = 0, fn = 0;
         uint8_t  disp = 0;
         bool     reason9 = false;
+        bool     alt = false;                      // behind kTeleportGuardB, the 1.0.0.3850 client form
         int      jmps = 0;                         // rel32 jmps that land on fn, for the notes
         uint32_t serverVt = 0, clientVt = 0;
         int      servers = 0, clients = 0;
@@ -690,6 +691,8 @@ namespace
                     for (uint32_t a = fb; a + 5 <= fe && !(guardIn && callIn); ++a)
                     {
                         if (!guardIn && a + 16 <= fe && im.Is(a, kTeleportGuard, 16)) guardIn = true;
+                        if (!guardIn && a + sizeof kTeleportGuardB <= fe && im.Is(a, kTeleportGuardB, sizeof kTeleportGuardB))
+                            guardIn = true;
                         if (!callIn && im.Branch(a, 0xE8) == cu) callIn = true;
                     }
                 if (cand >= 0)
@@ -745,8 +748,8 @@ namespace
         r->repl[1] = c.disp;
         r->call = c.call;
         r->guard = c.guard;
-        r->shape = kTeleportGuard;
-        r->shapeLen = sizeof kTeleportGuard;
+        r->shape = c.alt ? kTeleportGuardB : kTeleportGuard;
+        r->shapeLen = c.alt ? sizeof kTeleportGuardB : sizeof kTeleportGuard;
         r->vtable = 0;
         r->slotTarget = 0;
         r->thunkTo = 0;
@@ -1169,11 +1172,28 @@ namespace
         Cand c[kMaxCand];
         int nc = 0;
         uint32_t g[64];
-        const int ng = FindAll(im, kTeleportGuard, sizeof kTeleportGuard, g, 64);
+        bool galt[64] = {};
+        int ng = FindAll(im, kTeleportGuard, sizeof kTeleportGuard, g, 64);
         if (ng > 64)
         {
             Why(why, whyLen, "the catch check is in %d places, more than this looks through", ng);
             return false;
+        }
+        {
+            // 1.0.0.3850 compares the client's handle against a loaded zero and not an immediate,
+            // so its copy of the check is kTeleportGuardB and the rest of the function is the same.
+            uint32_t g2[16];
+            const int n2 = FindAll(im, kTeleportGuardB, sizeof kTeleportGuardB, g2, 16);
+            if (n2 > 16 || ng + n2 > 64)
+            {
+                Why(why, whyLen, "the catch check in its second form is in %d places, more than this looks through", n2);
+                return false;
+            }
+            for (int i = 0; i < n2; ++i)
+            {
+                galt[ng] = true;
+                g[ng++] = g2[i];
+            }
         }
         for (int i = 0; i < ng; ++i)
         {
@@ -1195,6 +1215,7 @@ namespace
             }
             Cand& x = c[nc++];
             x.guard = g[i];
+            x.alt = galt[i];
             x.je = je;
             x.call = call;
             x.disp = im.At(je + 1, 1)[0];

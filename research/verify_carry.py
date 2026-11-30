@@ -46,6 +46,11 @@ changed the teleport handler: it has a new prologue (TELEPORT_HEAD_3840) and
 releases through slot 0x200 again, where 3392 to 3732 had 0x1F8. Its row is
 what the finder returns on that exe; patch-dlc\work\bounty-teleportation\3840
 has the scripts.
+1.0.0.3850, game version 2.06.01 of 30 November, moved everything again and
+changed one instruction in the client release: its catch check reads the
+zero from memory, so that release's guard is TELEPORT_GUARD_B. Its row is
+what the finder returns on that exe; patch-dlc\work\bounty-teleportation\3850
+has the scripts.
 """
 import sys, struct
 sys.path.insert(0, r"C:\working\cd mods\No more flight restrictions\private\research")
@@ -55,6 +60,7 @@ BASE, img, pe = load_image(*sys.argv[1:2])
 b = bytes(img)
 
 TELEPORT_GUARD = "83 79 38 00 74 04 B3 01 EB 07 83 79 28 00 0F 95"
+TELEPORT_GUARD_B = "39 41 38 74 04 B3 01 EB 07 83 79 28 00 0F 95"
 WATCHDOG_GUARD = "85 FF 75 04 85 DB 74 3E"
 HOLDER_HEAD    = "48 89 5C 24 08 44 8B 41 1C"
 TELEPORT_HEAD  = "48 8B C4 48 89 58 10 48 89 70 18 48 89 78 20"
@@ -69,6 +75,18 @@ TICK_HEAD      = "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48
 # the watchdog release and is where 1.0.8 makes a skipped release again, then
 # the vtable slot the release is in and the handler's first 15 bytes.
 BUILDS = {
+    "1.0.0.3850": dict(
+        catch_update=0x23AC740,
+        releases=[
+            ("keepcatch",          0x2670544, "74 22", 0x2670524, TELEPORT_GUARD, 0x2670563, 0x60FA350, 0x26704F0, None),
+            ("keepcatch_client",   0x9831DFE, "74 22", 0x9831DDF, TELEPORT_GUARD_B, 0x9831E1D, 0x5B54D90, 0x9B1960, 0x9831DA0),
+            ("keepcatch_state",    0x1870B7D, "74 20", 0x1870B5B, TELEPORT_GUARD, 0x1870B9A, None, None, None),
+            ("keepcatch_watchdog", 0x23ACC88, "85 FF", 0x23ACC88, WATCHDOG_GUARD, 0x23ACCC9, None, None, None),
+        ],
+        holder=0x226A590, thunk=None, sweep=0x2BECEAB,
+        teleport=0x301FCE0, calls=(0x3020874, 0x3020D6E),
+        tick=0x23ACC00, slot=0x200, teleport_head=TELEPORT_HEAD_3840,
+    ),
     "1.0.0.3840": dict(
         catch_update=0x23AC850,
         releases=[

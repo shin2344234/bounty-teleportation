@@ -343,6 +343,17 @@ nothing else. The set for 3840 is what the finder resolves on that exe,
 checked by `research\verify_carry.py`. `patch-dlc\work\bounty-teleportation\3840`
 has the scripts.
 
+Exe 1.0.0.3850, game version 2.06.01 of 30 November, moved every address
+again and changed one instruction of the four patched blocks. In the client's
+copy of the release, `cmp dword [rcx+0x38],0` became `mov eax,0` / `add
+eax,[rip+x]` / `cmp [rcx+0x38],eax`, so the 16 byte catch check that the
+other three copies still have is in six places and not seven. The finder
+reads that copy by its own 15 byte form (`kTeleportGuardB`) and the 3850 set
+records it. The patched `je` and everything it jumps over are the same. The
+set for 3850 is what the finder resolves on that exe, checked by
+`research\verify_carry.py`. `patch-dlc\work\bounty-teleportation\3850` has the
+scripts.
+
 ## The crash with KeepCarried
 
 Justin and SoHermes reported the game crashing five to ten seconds after

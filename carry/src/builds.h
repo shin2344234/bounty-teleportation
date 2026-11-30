@@ -32,6 +32,14 @@ namespace bt
     inline const uint8_t kTeleportGuard[16] = { 0x83, 0x79, 0x38, 0x00, 0x74, 0x04, 0xB3, 0x01,
                                          0xEB, 0x07, 0x83, 0x79, 0x28, 0x00, 0x0F, 0x95 };
 
+    // The same check as the client's copy reads it on 1.0.0.3850, which
+    // compares against a zero loaded from memory (mov eax,0 / add eax,[rip+x]
+    // / cmp [rcx+0x38],eax) instead of the immediate. It starts at the cmp,
+    // so the rip displacement is not in it, and it is one byte shorter. The
+    // server copy and the client state copy still read kTeleportGuard.
+    inline const uint8_t kTeleportGuardB[15] = { 0x39, 0x41, 0x38, 0x74, 0x04, 0xB3, 0x01, 0xEB,
+                                          0x07, 0x83, 0x79, 0x28, 0x00, 0x0F, 0x95 };
+
     // The watchdog reads both handles into registers first:
     // test edi,edi / jne / test ebx,ebx / je.
     inline const uint8_t kWatchdogGuard[8] = { 0x85, 0xFF, 0x75, 0x04, 0x85, 0xDB, 0x74, 0x3E };
@@ -90,6 +98,23 @@ namespace bt
     // test rather than the `je` below it: with something actually held, the
     // `jne` in between jumps past that `je` and never reads it.
     inline const Build kBuilds[] = {
+        {
+            "1.0.0.3850", 0x23AC740,
+            {
+                { "keepcatch", 0x2670544, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x2670563, 0x2670524,
+                  kTeleportGuard, 16, 0x60FA350, 0x26704F0, 0 },
+                { "keepcatch_client", 0x9831DFE, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x9831E1D, 0x9831DDF,
+                  kTeleportGuardB, 15, 0x5B54D90, 0x9B1960, 0x9831DA0 },
+                { "keepcatch_state", 0x1870B7D, { 0x74, 0x20 }, { 0xEB, 0x20 }, 0x1870B9A, 0x1870B5B,
+                  kTeleportGuard, 16, 0, 0, 0 },
+                { "keepcatch_watchdog", 0x23ACC88, { 0x85, 0xFF }, { 0xEB, 0x44 }, 0x23ACCC9, 0x23ACC88,
+                  kWatchdogGuard, 8, 0, 0, 0 },
+            },
+            0x226A590, 0, 0x2BECEAB,
+            0x301FCE0, 0x3020874, 0x3020D6E,
+            { { "the release in +0x1870F20", 0x18713E3 }, { "the release in +0x23C0600", 0x23C07B6 } },
+            0x23ACC00, 0x200, kTeleportHead3840,
+        },
         {
             "1.0.0.3840", 0x23AC850,
             {
