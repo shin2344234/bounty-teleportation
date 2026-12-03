@@ -511,10 +511,12 @@ a second match somewhere the file on disk has none.
 
 ## Antivirus
 
-DeepInstinct flags 1.0.24's loose plugin at 1/68, its DMM archive at 1/67
+1.0.25 is clean on all three files, 0/69 for the loose plugin and 0/67 for
+each archive.
+DeepInstinct flagged 1.0.24's loose plugin at 1/68, its DMM archive at 1/67
 and its full archive at 1/65, with the same bare MALICIOUS and no other
 engine joining it.
-1.0.23 is clean on all three files, 0/70 for the loose plugin, 0/66 for the
+1.0.23 was clean on all three files, 0/70 for the loose plugin, 0/66 for the
 DMM archive and 0/66 for the full one, and so was 1.0.22, at 0/71, 0/66 and
 0/67.
 VirusTotal counts 1.0.21's loose plugin at 1/69, its DMM archive at 1/67 and
