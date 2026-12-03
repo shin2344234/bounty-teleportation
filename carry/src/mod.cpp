@@ -500,8 +500,28 @@ namespace
         return owner && owner == g_bodyHandle.load() && actor && actor == g_bodyActor.load();
     }
 
+    // The teleport is handed the server's actor, so that is the one learned,
+    // and the client's releases let go of the client's actor, a separate
+    // object under the same handle. moosecampbell785-ui's log of 2 December
+    // 2026 on exe 1.0.0.3850 has keepcatch_client letting go of 0xB0801DC0 for
+    // 0xA020005F, a ClientChildOnlyInGameActor, 138 ms before a map teleport
+    // that had just moved 0xA020005F as a ServerChildOnlyInGameActor. The
+    // actor check above turned it down, nothing was armed, and the bounty
+    // stayed behind. So a client actor under the played body's handle counts
+    // too when the server body the teleport moved is holding the very actor
+    // the release lets go of. An NPC under a stale handle holds someone else.
+    bool CatchComponent(uintptr_t actor, uintptr_t* out);
+    uint32_t BodyHolds()
+    {
+        uintptr_t catchc = 0;
+        uint32_t held = 0;
+        const uintptr_t body = g_bodyActor.load();
+        if (!body || !CatchComponent(body, &catchc) || !bp::mem::Read32(catchc + 0x38, &held)) return 0;
+        return held;
+    }
+
     void ForgetBody(const char* why);
-    std::atomic<uint32_t> g_carrier{0};         // the handle a kept actor's carrier must be
+    std::atomic<uint32_t> g_carrier{0};        // the handle a kept actor's carrier must be
     std::atomic<uint32_t> g_held{0};            // the handle of whoever the player is carrying
     std::atomic<bool>     g_earlyPending{false};
     std::atomic<bool>     g_hookSkips{false};   // catch_update is hooked, so no patch is written
@@ -805,13 +825,28 @@ namespace
             bool skip = false;
             if (rel >= 1 && rel < 3 && held && !g_armed.load() && g_earlyOk.load())
             {
-                if (!IsPlayed(owner, ownerActor))
+                bool played = IsPlayed(owner, ownerActor);
+                const uint32_t body = g_bodyHandle.load();
+                if (!played && owner && owner == body)
+                {
+                    const uint32_t bodyHeld = BodyHolds();
+                    played = bodyHeld == held;
+                    if (played)
+                        LOG("[release] %s let go of 0x%08X for 0x%08X (a %s), another actor than the one the last map "
+                            "teleport moved under that handle, and the moved body is holding the same 0x%08X, so it "
+                            "counts as the player's client body", g_build->releases[rel].label, held, owner,
+                            OwnerClass(c), held);
+                    else
+                        LOG("[release] %s let go of 0x%08X for 0x%08X (a %s), another actor than the one the last map "
+                            "teleport moved under that handle, and the moved body is holding 0x%08X, not 0x%08X, so "
+                            "the game ends that catch as it always has", g_build->releases[rel].label, held, owner,
+                            OwnerClass(c), bodyHeld, held);
+                }
+                else if (!played)
                     LOG("[release] %s let go of 0x%08X for 0x%08X (a %s), which is neither 0x%08X nor the body the "
                         "last map teleport moved (0x%08X), so the game ends that catch as it always has",
-                        g_build->releases[rel].label, held, owner, OwnerClass(c), kPlayerHandle,
-                        g_bodyHandle.load());
-                else
-                    skip = Arm(c, held, owner, g_build->releases[rel].label);
+                        g_build->releases[rel].label, held, owner, OwnerClass(c), kPlayerHandle, body);
+                if (played) skip = Arm(c, held, owner, g_build->releases[rel].label);
             }
             Remember(c, from, held, carrier, owner, static_cast<uint8_t>(reason), skip);
             if (skip)
