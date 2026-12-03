@@ -12,6 +12,10 @@ November, 3576, game version 2.04.08, on 6 November and 3663, game version
 version 2.06.00, came out on 26 November. 3850, game version 2.06.01, is the
 hotfix of 30 November.
 
+New in 1.0.25: the bounty should stay with a character that has its own body,
+such as Damiane or Oongka, when the game lets go of him just before a map
+teleport. It is not tested in play.
+
 New in 1.0.24: the set for 3850, and a finder that knows the one instruction
 the hotfix changed in the client's copy of the catch check. 1.0.23 stops on
 3850, so use 1.0.24 there. It is not tested in play.

@@ -42,6 +42,9 @@ in play.
 in the client's copy of the catch check, so 1.0.23 stops on it. 1.0.24 has a
 set for 3850 and a finder that reads the new form. It is not tested in play.
 
+1.0.25 keeps the bounty when the client's copy of a character with its own
+body lets go just before the map teleport (#42). It is not tested in play.
+
 Without it the teleport goes through and the outlaw does not. Two separate
 things remove him during the confirm: the teleport releases the catch, and
 leaving a field tears down every actor the session spawned in it. This turns
@@ -223,6 +226,13 @@ after switching back an NPC's catch is never held the way 1.0.6 held them. The
 first trimmed teleport of a session as Damiane or Oongka still has nothing
 learned and can lose the bounty. The log says which body it learned and its
 class.
+
+That character has two actors under one handle, the server's and the
+client's. The teleport moves the server's, so that is the one the mod learns,
+and a release on the client's was turned down. A log from 2 December 2026 on
+3850 shows one 138 ms before the teleport, and the bounty stayed behind.
+1.0.25 accepts the client's actor too, when the body the last teleport moved
+is holding the same outlaw.
 
 Two smaller changes came with it. When the four release patches are only
 partly written because one is refused, the written ones go back, and a failed
