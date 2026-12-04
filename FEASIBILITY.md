@@ -1,7 +1,7 @@
 # Teleporting while carrying a bounty target
 
 Static analysis only, 20 September 2026. Game build 2.03.00, exe 1.0.0.2944, at
-`D:\SteamLibrary\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe`. The
+`E:\Steam\steamapps\common\Crimson Desert\bin64\CrimsonDesert.exe`. The
 game was never launched for any of this. Every RVA is relative to image base
 `0x140000000`. Table work reads `master looter\extracted`, which is the 2.03.00
 extraction. Scripts are in `research\` and all of them import `cdimage.py` from
