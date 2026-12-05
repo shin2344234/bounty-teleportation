@@ -517,6 +517,8 @@ a second match somewhere the file on disk has none.
 
 ## Antivirus
 
+1.0.26 is clean on all three files, 0/69 for the loose plugin, 0/67 for the
+DMM archive and 0/66 for the full one.
 1.0.25 is clean on all three files, 0/69 for the loose plugin and 0/67 for
 each archive.
 DeepInstinct flagged 1.0.24's loose plugin at 1/68, its DMM archive at 1/67
