@@ -30,6 +30,10 @@
     {
       "name": "the INI Master metadata matches ReadSettings",
       "run": "py -3 scripts\\check_inimeta.py"
+    },
+    {
+      "name": "the plugin was built from this version's source",
+      "run": "py -3 scripts\\check_build_version.py"
     }
   ],
   "evergreen": [
