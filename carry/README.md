@@ -12,6 +12,11 @@ November, 3576, game version 2.04.08, on 6 November and 3663, game version
 version 2.06.00, came out on 26 November. 3850, game version 2.06.01, is the
 hotfix of 30 November.
 
+New in 1.0.26: nothing changes in the game. The 1.0.24 download held a
+plugin built before the version bump, so it logged itself as 1.0.23. The
+release now refuses a plugin whose version string or build time doesn't match
+its source. It is not tested in play.
+
 New in 1.0.25: the bounty should stay with a character that has its own body,
 such as Damiane or Oongka, when the game lets go of him just before a map
 teleport. It is not tested in play.

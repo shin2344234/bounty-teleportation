@@ -1,6 +1,6 @@
 #pragma once
 
-#define BT_VERSION  "1.0.25"
+#define BT_VERSION  "1.0.26"
 #define BT_NAME     "Bounty Teleportation"
 // Base name of the plugin's files next to it: BountyTeleportation.asi, .ini, .log.
 #define BT_FILEBASE L"BountyTeleportation"

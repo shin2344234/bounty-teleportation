@@ -45,6 +45,12 @@ set for 3850 and a finder that reads the new form. It is not tested in play.
 1.0.25 keeps the bounty when the client's copy of a character with its own
 body lets go just before the map teleport (#42). It is not tested in play.
 
+1.0.26 plays the same as 1.0.25. The plugin in the 1.0.24 download was built
+before the version bump and logs itself as 1.0.23, so a 1.0.23 log on 3850 is
+really 1.0.24. The release scripts now refuse to package a plugin whose
+version string doesn't match the source or that was linked before a source
+file last changed (#43). It is not tested in play.
+
 Without it the teleport goes through and the outlaw does not. Two separate
 things remove him during the confirm: the teleport releases the catch, and
 leaving a field tears down every actor the session spawned in it. This turns
