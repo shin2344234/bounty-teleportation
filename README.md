@@ -524,6 +524,7 @@ a second match somewhere the file on disk has none.
 
 ## Antivirus
 
+1.0.27 came back with the same three counts as 1.0.26.
 1.0.26 is clean on all three files, 0/69 for the loose plugin, 0/67 for the
 DMM archive and 0/66 for the full one.
 1.0.25 is clean on all three files, 0/69 for the loose plugin and 0/67 for
