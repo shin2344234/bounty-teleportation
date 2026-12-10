@@ -1415,6 +1415,7 @@ namespace
             bp::keepcarried::SetGate(&KeepGate);
             bp::keepcarried::SetOnKeep(&OnKeep);
             bp::keepcarried::SetAccept(&KeepAccept);
+            bp::keepcarried::SetIsCatch(&IsCatch);
             InstallKeepCarried();
         }
         else LOG("[keepcarried] KeepCarried is 0, so the departure sweep removes the carried actor as it always has");

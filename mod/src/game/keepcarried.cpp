@@ -18,6 +18,7 @@ namespace bp::keepcarried
         Gate   g_gate = nullptr;
         OnKeep g_onKeep = nullptr;
         Accept g_accept = nullptr;
+        IsCatchFn g_isCatch = nullptr;
         volatile LONG g_asked = 0, g_kept = 0;
         LONG g_reportedAsked = 0, g_reportedKept = 0;
 
@@ -36,7 +37,11 @@ namespace bp::keepcarried
             if (!bp::mem::ReadPtr(table + 0x70, &catchc)) return false;
             uint32_t by = 0;
             if (!bp::mem::Read32(catchc + 0x28, &by) || !by) return false;
-            if (g_requireClass)
+            if (g_isCatch)
+            {
+                if (!g_isCatch(catchc)) return false;
+            }
+            else if (g_requireClass)
             {
                 const char* cls = bp::mem::RttiShort(catchc);
                 if (!cls || !strstr(cls, "CatchActorComponent")) return false;
@@ -194,6 +199,7 @@ namespace bp::keepcarried
     void SetGate(Gate gate) { g_gate = gate; }
     void SetOnKeep(OnKeep onKeep) { g_onKeep = onKeep; }
     void SetAccept(Accept accept) { g_accept = accept; }
+    void SetIsCatch(IsCatchFn isCatch) { g_isCatch = isCatch; }
 
     void Summarise()
     {

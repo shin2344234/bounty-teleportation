@@ -55,4 +55,12 @@ namespace bp::keepcarried
     // The shipping plugin uses it to keep only what the player is carrying.
     using Accept = bool (*)(uintptr_t actor, uint32_t carriedBy);
     void SetAccept(Accept accept);
+
+    // Decides whether the object at +0x70 of the actor's table is a catch
+    // component, in place of the RTTI name test. 1.0.0.3999 has no RTTI for
+    // game classes, so the name test said no to every catch there and the
+    // sweep removed the carried outlaw. The shipping plugin sets its own
+    // test, which uses the name where there is one and the vtable otherwise.
+    using IsCatchFn = bool (*)(uintptr_t object);
+    void SetIsCatch(IsCatchFn isCatch);
 }
