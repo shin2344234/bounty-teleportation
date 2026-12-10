@@ -952,13 +952,39 @@ namespace
         return true;
     }
 
+    // Whether the object at c is a catch component. By its RTTI name where the
+    // exe has one. 1.0.0.3999 has no RTTI for game classes, so there it is
+    // told by its vtable instead: slot 0x140 of the client and common catch
+    // classes is the catch tick, and the server class's slot 0x140 is a
+    // function whose first call is the catch tick (+0x30A4CA0 and its call at
+    // +0x30A4CBA on 3850).
+    bool IsCatch(uintptr_t c)
+    {
+        const char* cls = bp::mem::RttiShort(c);
+        if (cls) return strstr(cls, "CatchActorComponent") != nullptr;
+        uintptr_t vt = 0, fn = 0;
+        if (!bp::mem::ReadPtr(c, &vt) || !bp::mem::ReadPtr(vt + 0x140, &fn)) return false;
+        const uintptr_t base = bp::mem::Game().base;
+        const uintptr_t tick = base + g_build->catchTick;
+        if (fn == tick) return true;
+        uint8_t code[0x40] = {};
+        if (!bp::mem::ReadBytes(fn, code, sizeof code)) return false;
+        for (size_t i = 0; i + 5 <= sizeof code; ++i)
+        {
+            if (code[i] != 0xE8) continue;
+            int32_t rel;
+            memcpy(&rel, code + i + 1, 4);
+            if (fn + i + 5 + rel == tick) return true;
+        }
+        return false;
+    }
+
     bool CatchComponent(uintptr_t actor, uintptr_t* out)
     {
         uintptr_t table = 0, catchc = 0;
         if (!bp::mem::ReadPtr(actor + 0x68, &table)) return false;
         if (!bp::mem::ReadPtr(table + 0x70, &catchc)) return false;
-        const char* cls = bp::mem::RttiShort(catchc);
-        if (!cls || !strstr(cls, "CatchActorComponent")) return false;
+        if (!IsCatch(catchc)) return false;
         *out = catchc;
         return true;
     }
@@ -966,8 +992,7 @@ namespace
     bool StillCatch(uintptr_t catchc)
     {
         if (!catchc || !bp::mem::Readable(catchc, 0x40)) return false;
-        const char* cls = bp::mem::RttiShort(catchc);
-        return cls && strstr(cls, "CatchActorComponent");
+        return IsCatch(catchc);
     }
 
     // Writes or removes all four together. Called with the lock held.

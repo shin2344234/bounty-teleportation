@@ -33,7 +33,11 @@
 // kMaxHops jmps, adjustor thunks or jmps through a pointer, since another
 // store's build of the same version may link that stub differently. Of the
 // other three, the client state release is the one that passes reason 9 and
-// skips a short block, and the last two are only named in the log.
+// skips a short block, and the last two are only named in the log. From
+// 1.0.0.3999 the exe carries no RTTI type names, so the vtables cannot be
+// told by class. Then the server's release is the reason 9 candidate that
+// vtable slots hold directly, the client's the reason 9 one a single slot
+// reaches through one jmp.
 //
 // The holder check. It is the one function starting with kHolderHead, and
 // the departure sweep is the one place that loads [rsi+68], [r14+30] and
@@ -96,6 +100,13 @@ namespace
         int      servers = 0, clients = 0;
         uint32_t serverSlot = 0, clientSlot = 0;   // what each vtable's release slot holds
         int      serverHops = 0, clientHops = 0;   // jmps between that and fn
+        // Vtables whose slot reaches fn but that have no RTTI to name them, which is
+        // every vtable from 1.0.0.3999 on. Used only when no named one reached any
+        // candidate. anonDirect counts those holding fn itself, anonHopped those
+        // holding a jmp to it, anonVt is the highest-addressed of the first kind.
+        int      anonDirect = 0, anonHopped = 0;
+        uint32_t anonVt = 0, anonSlot = 0, anonHopVt = 0, anonHopSlot = 0;
+        int      anonHopHops = 0;
     };
 
     struct Img
@@ -591,6 +602,29 @@ namespace
                     if (fn != c[k].fn) continue;
                     uint32_t offset = 1;
                     const char* name = RttiName(im, r - slot, &offset);
+                    if (!name && offset != 0)
+                    {
+                        // No RTTI at all there. Counted apart, and only used below.
+                        // A qword in code is a pointer table or padding, not a vtable.
+                        if (im.Code(s)) continue;
+                        if (nh == 0)
+                        {
+                            ++c[k].anonDirect;
+                            if (r - slot > c[k].anonVt)
+                            {
+                                c[k].anonVt = r - slot;
+                                c[k].anonSlot = to;
+                            }
+                        }
+                        else
+                        {
+                            ++c[k].anonHopped;
+                            c[k].anonHopVt = r - slot;
+                            c[k].anonHopSlot = to;
+                            c[k].anonHopHops = nh;
+                        }
+                        continue;
+                    }
                     if (offset != 0) continue;
                     if (NameIs(name, "ServerCharacterControlActorComponent"))
                     {
@@ -609,6 +643,38 @@ namespace
                 }
             }
         }
+
+        // 1.0.0.3999 has no RTTI type names left, so no vtable can be told by
+        // its class. When no named vtable reached any candidate, the server's
+        // release is the candidate that vtable slots hold directly, and the
+        // client's is the one a single slot reaches through jmps. The server
+        // class and its common base both hold the server release, so the
+        // vtable kept for the check is the higher-addressed of them, which is
+        // the server's on 3850 and 3999. The row only checks that this slot
+        // still holds the function, and the patch does not use the vtable.
+        bool named = false;
+        for (int k = 0; k < nc; ++k)
+            if (c[k].servers || c[k].clients) named = true;
+        if (named) return;
+        int direct = -1, hopped = -1, nd = 0, nhp = 0;
+        for (int k = 0; k < nc; ++k)
+        {
+            if (c[k].reason9 && c[k].anonDirect && c[k].jmps == 0) { direct = k; ++nd; }
+            if (c[k].reason9 && c[k].anonHopped == 1 && c[k].anonDirect == 0) { hopped = k; ++nhp; }
+        }
+        if (nd != 1 || nhp != 1) return;
+        Note(*im.v, "no vtable has RTTI, so the server release +0x%X (held directly by %d vtables, kept +0x%X) and the "
+                    "client release +0x%X (through %d jmp%s from the slot of +0x%X) are told apart by that and not by class name",
+             c[direct].fn, c[direct].anonDirect, c[direct].anonVt, c[hopped].fn, c[hopped].anonHopHops,
+             c[hopped].anonHopHops == 1 ? "" : "s", c[hopped].anonHopVt);
+        c[direct].servers = 1;
+        c[direct].serverVt = c[direct].anonVt;
+        c[direct].serverSlot = c[direct].anonSlot;
+        c[direct].serverHops = 0;
+        c[hopped].clients = 1;
+        c[hopped].clientVt = c[hopped].anonHopVt;
+        c[hopped].clientSlot = c[hopped].anonHopSlot;
+        c[hopped].clientHops = c[hopped].anonHopHops;
     }
 
     // Up to 0x100 bytes from rva as hex, 0x80 to a line, so a function the

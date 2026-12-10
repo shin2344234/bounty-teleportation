@@ -36,7 +36,8 @@ namespace bt
     // compares against a zero loaded from memory (mov eax,0 / add eax,[rip+x]
     // / cmp [rcx+0x38],eax) instead of the immediate. It starts at the cmp,
     // so the rip displacement is not in it, and it is one byte shorter. The
-    // server copy and the client state copy still read kTeleportGuard.
+    // server copy and the client state copy still read kTeleportGuard, and
+    // so does the client copy again from 1.0.0.3999.
     inline const uint8_t kTeleportGuardB[15] = { 0x39, 0x41, 0x38, 0x74, 0x04, 0xB3, 0x01, 0xEB,
                                           0x07, 0x83, 0x79, 0x28, 0x00, 0x0F, 0x95 };
 
@@ -98,6 +99,23 @@ namespace bt
     // test rather than the `je` below it: with something actually held, the
     // `jne` in between jumps past that `je` and never reads it.
     inline const Build kBuilds[] = {
+        {
+            "1.0.0.3999", 0x23C8140,
+            {
+                { "keepcatch", 0x268E764, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x268E783, 0x268E744,
+                  kTeleportGuard, 16, 0x60DE988, 0x268E710, 0 },
+                { "keepcatch_client", 0x941F434, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x941F453, 0x941F414,
+                  kTeleportGuard, 16, 0x5B9E7E0, 0x9CCDA0, 0x941F3E0 },
+                { "keepcatch_state", 0x189436D, { 0x74, 0x20 }, { 0xEB, 0x20 }, 0x189438A, 0x189434B,
+                  kTeleportGuard, 16, 0, 0, 0 },
+                { "keepcatch_watchdog", 0x23C86A8, { 0x85, 0xFF }, { 0xEB, 0x44 }, 0x23C86E9, 0x23C86A8,
+                  kWatchdogGuard, 8, 0, 0, 0 },
+            },
+            0x227EC60, 0, 0x2C08E09,
+            0x303C800, 0x303D39B, 0x303D89E,
+            { { "the release in +0x1894710", 0x1894BD3 }, { "the release in +0x23DC100", 0x23DC2B6 } },
+            0x23C8620, 0x200, kTeleportHead3840,
+        },
         {
             "1.0.0.3850", 0x23AC740,
             {
