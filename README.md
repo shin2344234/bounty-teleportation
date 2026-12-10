@@ -10,8 +10,8 @@ the patch of 4 November, on 1.0.0.3549, the next day's, on 1.0.0.3576,
 game version 2.04.08, the patch of 6 November, on 1.0.0.3663, game
 game version 2.05.00, the patch of 13 November, on 1.0.0.3732, installed on
 19 November, on 1.0.0.3840, game version 2.06.00, the patch of 26
-November, and on 1.0.0.3850, game version 2.06.01, the hotfix of 30
-November. Before
+November, on 1.0.0.3850, game version 2.06.01, the hotfix of 30
+November, and on 1.0.0.3999, game version 2.07.00. Before
 release, Seth carried an outlaw through a map
 teleport with 1.0.3 and with 1.0.4 on 1.0.0.2976, did it again with the 3392
 table on 1.0.0.3392, with 1.0.10 on 1.0.0.3424, and with a 1.0.11 test build
@@ -50,6 +50,13 @@ before the version bump and logs itself as 1.0.23, so a 1.0.23 log on 3850 is
 really 1.0.24. The release scripts now refuse to package a plugin whose
 version string doesn't match the source or that was linked before a source
 file last changed (#43). It is not tested in play.
+
+1.0.27 adds 3999, game version 2.07.00. That update took the class names out
+of the exe, and the plugin told the release vtables and the catch component
+apart by those names. It finds them by vtable now. The first 3999 build still
+lost the outlaw at the teleport, because the check for who is carrying him
+asked for the name too. On 10 December Seth carried an outlaw through a map
+teleport on 3999 with the build that became 1.0.27.
 
 Without it the teleport goes through and the outlaw does not. Two separate
 things remove him during the confirm: the teleport releases the catch, and
