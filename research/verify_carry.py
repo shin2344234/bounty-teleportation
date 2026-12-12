@@ -56,6 +56,9 @@ stripped the RTTI type names, so no vtable can be told by its class. Its row
 is what the finder returns on that exe, and the client release reads
 TELEPORT_GUARD again. patch-dlc\work\bounty-teleportation\3999 has the
 scripts.
+1.0.0.4014, game version 2.07.01 of 11 December, moved everything by 0xD0 and
+the client release further. Its row is what the finder returns on that exe;
+patch-dlc\work\bounty-teleportation\4014 has the output.
 """
 import sys, struct
 sys.path.insert(0, r"C:\working\cd mods\No more flight restrictions\private\research")
@@ -80,6 +83,18 @@ TICK_HEAD      = "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48
 # the watchdog release and is where 1.0.8 makes a skipped release again, then
 # the vtable slot the release is in and the handler's first 15 bytes.
 BUILDS = {
+    "1.0.0.4014": dict(
+        catch_update=0x23C8210,
+        releases=[
+            ("keepcatch",          0x268E834, "74 22", 0x268E814, TELEPORT_GUARD, 0x268E853, 0x60DE988, 0x268E7E0, None),
+            ("keepcatch_client",   0x935C1A4, "74 22", 0x935C184, TELEPORT_GUARD, 0x935C1C3, 0x5B9E7E0, 0x9CCDA0, 0x935C150),
+            ("keepcatch_state",    0x189443D, "74 20", 0x189441B, TELEPORT_GUARD, 0x189445A, None, None, None),
+            ("keepcatch_watchdog", 0x23C8778, "85 FF", 0x23C8778, WATCHDOG_GUARD, 0x23C87B9, None, None, None),
+        ],
+        holder=0x227ED30, thunk=None, sweep=0x2C08ED9,
+        teleport=0x303C8D0, calls=(0x303D46B, 0x303D96E),
+        tick=0x23C86F0, slot=0x200, teleport_head=TELEPORT_HEAD_3840,
+    ),
     "1.0.0.3999": dict(
         catch_update=0x23C8140,
         releases=[
