@@ -11,7 +11,8 @@ game version 2.04.08, the patch of 6 November, on 1.0.0.3663, game
 game version 2.05.00, the patch of 13 November, on 1.0.0.3732, installed on
 19 November, on 1.0.0.3840, game version 2.06.00, the patch of 26
 November, on 1.0.0.3850, game version 2.06.01, the hotfix of 30
-November, and on 1.0.0.3999, game version 2.07.00. Before
+November, on 1.0.0.3999, game version 2.07.00, and on 1.0.0.4014, game
+version 2.07.01. Before
 release, Seth carried an outlaw through a map
 teleport with 1.0.3 and with 1.0.4 on 1.0.0.2976, did it again with the 3392
 table on 1.0.0.3392, with 1.0.10 on 1.0.0.3424, and with a 1.0.11 test build
@@ -57,6 +58,11 @@ apart by those names. It finds them by vtable now. The first 3999 build still
 lost the outlaw at the teleport, because the check for who is carrying him
 asked for the name too. On 10 December Seth carried an outlaw through a map
 teleport on 3999 with the build that became 1.0.27.
+
+1.0.28 adds 4014, game version 2.07.01. The addresses moved and the code around
+them did not, so the finder in 1.0.27 comes up with the same set on the 4014
+exe. 1.0.28 has that set in its table and no longer has to search. It is not
+tested in play. If you play it on 4014, please say how it went, working or not.
 
 Without it the teleport goes through and the outlaw does not. Two separate
 things remove him during the confirm: the teleport releases the catch, and
