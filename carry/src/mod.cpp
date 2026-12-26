@@ -483,8 +483,8 @@ namespace
     // and replaces the last one. A
     // release counts as the player's if its owner is 0xA0100001 or that
     // handle. An NPC in a cutscene is neither, so the 1.0.6 crash is not
-    // reopened. The first teleport of a session as Damiane or Oongka, if it
-    // is a trimmed one that carries, has nothing learned yet.
+    // reopened. The first teleport of a session as Damiane or Oongka has
+    // nothing learned yet, and g_unlearned below covers it.
     constexpr uint32_t  kPlayerHandle = 0xA0100001;
     constexpr ULONGLONG kEarlyMs      = 500;
     std::atomic<uint32_t> g_bodyHandle{0};      // the played body when it is not kPlayerHandle, else 0
@@ -519,6 +519,20 @@ namespace
         if (!body || !CatchComponent(body, &catchc) || !bp::mem::Read32(catchc + 0x38, &held)) return 0;
         return held;
     }
+
+    // ihatharrived's report on exe 1.0.0.4090, 25 December 2026: as Damiane,
+    // picking up Barrick and then map teleporting left him behind, and the
+    // loading screen showed nothing held. The body is learned only from a
+    // map teleport, so on the first one of a session as Damiane or Oongka
+    // (or the first after playing Kliff again) the client's release, which
+    // the issue #42 log has 141 ms ahead of the handler, belongs to no known
+    // body and went through. Such a release, reason 9 and not 0xA0100001's,
+    // is now held as an early arm, and the teleport handler decides: the
+    // body it moves under that handle keeps the carry, any other body undoes
+    // the hold and the game makes the skipped release again. With no
+    // teleport the hold ends after half a second as every early arm does.
+    constexpr uint8_t kTeleportReason = 9;
+    std::atomic<bool> g_unlearned{false};       // the early arm was made before any body was learned
 
     void ForgetBody(const char* why);
     std::atomic<uint32_t> g_carrier{0};        // the handle a kept actor's carrier must be
@@ -605,7 +619,7 @@ namespace
         ReleaseSRWLockExclusive(&g_seenLock);
     }
 
-    bool Arm(uintptr_t playerCatch, uint32_t held, uint32_t owner, const char* early);
+    bool Arm(uintptr_t playerCatch, uint32_t held, uint32_t owner, const char* early, bool keepDue = false);
 
     // ---- putting back what an early arm skipped ---------------------------
     //
@@ -842,6 +856,15 @@ namespace
                             "the game ends that catch as it always has", g_build->releases[rel].label, held, owner,
                             OwnerClass(c), bodyHeld, held);
                 }
+                else if (!played && owner && !body && static_cast<uint8_t>(reason) == kTeleportReason)
+                {
+                    LOG("[release] %s let go of 0x%08X for 0x%08X (a %s) for a teleport, before any map teleport this "
+                        "session had shown which body is played, so it is held until the teleport handler says "
+                        "whose body moved", g_build->releases[rel].label, held, owner, OwnerClass(c));
+                    g_unlearned.store(true);
+                    skip = Arm(c, held, owner, g_build->releases[rel].label);
+                    if (!skip) g_unlearned.store(false);
+                }
                 else if (!played)
                     LOG("[release] %s let go of 0x%08X for 0x%08X (a %s), which is neither 0x%08X nor the body the "
                         "last map teleport moved (0x%08X), so the game ends that catch as it always has",
@@ -1009,7 +1032,10 @@ namespace
 
     // `owner` is the handle of the actor whose catch it is, and the sweep
     // keeps only an actor that names it as carrier.
-    bool Arm(uintptr_t playerCatch, uint32_t held, uint32_t owner, const char* early)
+    // `keepDue` is set when the handler has just undone a hold made before
+    // any body was learned, so the release that hold skipped is due again
+    // and stays on the list instead of being forgotten with it.
+    bool Arm(uintptr_t playerCatch, uint32_t held, uint32_t owner, const char* early, bool keepDue)
     {
         AcquireSRWLockExclusive(&g_armLock);
         const bool was = g_armed.load();
@@ -1040,7 +1066,7 @@ namespace
         ++g_arms;
         // An early arm starts its own list, and the handler arming means a
         // teleport came and wanted whatever was skipped.
-        ForgetSkipped();
+        if (!keepDue) ForgetSkipped();
         const long n = g_arms.load();
         ReleaseSRWLockExclusive(&g_armLock);
         if (early)
@@ -1093,6 +1119,7 @@ namespace
         g_armed.store(false);
         g_keptCatch.store(0);
         g_earlyPending.store(false);
+        g_unlearned.store(false);
         g_carrier.store(0);
         g_held.store(0);
         g_playerCatch.store(0);
@@ -1238,8 +1265,25 @@ namespace
         uint32_t owner = 0;
         if (!bp::mem::Read32(static_cast<uintptr_t>(actor) + 0x60, &owner)) owner = 0;
         NotePlayed(static_cast<uintptr_t>(actor), owner);
+        // A hold made before any body was learned (see g_unlearned) is the
+        // player's only if this teleport moves a body under the same handle.
+        bool undone = false;
+        if (g_unlearned.exchange(false) && g_armed.load())
+        {
+            const uint32_t heldFor = g_carrier.load();
+            if (owner && owner == heldFor)
+                LOG("[teleport] the map teleport moved 0x%08X, the body whose release was held before one was "
+                    "learned, so that carry is the player's and goes through the teleport", owner);
+            else
+            {
+                LOG("[teleport] the map teleport moved 0x%08X, not 0x%08X whose release was held before a body was "
+                    "learned, so that hold is undone", owner, heldFor);
+                Disarm("the release held before a body was learned was not the moved body's", true, g_arms.load());
+                undone = true;
+            }
+        }
         if (found && bp::mem::Read32(catchc + 0x38, &held) && held)
-            Arm(catchc, held, owner, nullptr);
+            Arm(catchc, held, owner, nullptr, undone);
         else
         {
             LOG("[teleport] a map teleport started with the player holding nothing%s, so nothing is armed",
