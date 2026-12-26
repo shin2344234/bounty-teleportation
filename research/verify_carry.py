@@ -59,6 +59,9 @@ scripts.
 1.0.0.4014, game version 2.07.01 of 11 December, moved everything by 0xD0 and
 the client release further. Its row is what the finder returns on that exe;
 patch-dlc\work\bounty-teleportation\4014 has the output.
+1.0.0.4090 moved everything by 0x2650 to 0x28E0 and the client release
+further. Its row is what 1.0.28's finder returned on that exe in a player's
+log of 25 December, and FinderTest reads the same from the baseline copy.
 """
 import sys, struct
 sys.path.insert(0, r"C:\working\cd mods\No more flight restrictions\private\research")
@@ -83,6 +86,18 @@ TICK_HEAD      = "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48
 # the watchdog release and is where 1.0.8 makes a skipped release again, then
 # the vtable slot the release is in and the handler's first 15 bytes.
 BUILDS = {
+    "1.0.0.4090": dict(
+        catch_update=0x23CA9D0,
+        releases=[
+            ("keepcatch",          0x2690FE4, "74 22", 0x2690FC4, TELEPORT_GUARD, 0x2691003, 0x60E25F0, 0x2690F90, None),
+            ("keepcatch_client",   0x9415D74, "74 22", 0x9415D54, TELEPORT_GUARD, 0x9415D93, 0x5BA18A8, 0x9CD490, 0x9415D20),
+            ("keepcatch_state",    0x1896A8D, "74 20", 0x1896A6B, TELEPORT_GUARD, 0x1896AAA, None, None, None),
+            ("keepcatch_watchdog", 0x23CAF38, "85 FF", 0x23CAF38, WATCHDOG_GUARD, 0x23CAF79, None, None, None),
+        ],
+        holder=0x22814D0, thunk=None, sweep=0x2C0B799,
+        teleport=0x303F1B0, calls=(0x303FD4B, 0x304024E),
+        tick=0x23CAEB0, slot=0x200, teleport_head=TELEPORT_HEAD_3840,
+    ),
     "1.0.0.4014": dict(
         catch_update=0x23C8210,
         releases=[

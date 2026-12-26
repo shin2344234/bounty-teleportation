@@ -100,6 +100,23 @@ namespace bt
     // `jne` in between jumps past that `je` and never reads it.
     inline const Build kBuilds[] = {
         {
+            "1.0.0.4090", 0x23CA9D0,
+            {
+                { "keepcatch", 0x2690FE4, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x2691003, 0x2690FC4,
+                  kTeleportGuard, 16, 0x60E25F0, 0x2690F90, 0 },
+                { "keepcatch_client", 0x9415D74, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x9415D93, 0x9415D54,
+                  kTeleportGuard, 16, 0x5BA18A8, 0x9CD490, 0x9415D20 },
+                { "keepcatch_state", 0x1896A8D, { 0x74, 0x20 }, { 0xEB, 0x20 }, 0x1896AAA, 0x1896A6B,
+                  kTeleportGuard, 16, 0, 0, 0 },
+                { "keepcatch_watchdog", 0x23CAF38, { 0x85, 0xFF }, { 0xEB, 0x44 }, 0x23CAF79, 0x23CAF38,
+                  kWatchdogGuard, 8, 0, 0, 0 },
+            },
+            0x22814D0, 0, 0x2C0B799,
+            0x303F1B0, 0x303FD4B, 0x304024E,
+            { { "the release in +0x1896E30", 0x18972F3 }, { "the release in +0x23DE990", 0x23DEB46 } },
+            0x23CAEB0, 0x200, kTeleportHead3840,
+        },
+        {
             "1.0.0.4014", 0x23C8210,
             {
                 { "keepcatch", 0x268E834, { 0x74, 0x22 }, { 0xEB, 0x22 }, 0x268E853, 0x268E814,
