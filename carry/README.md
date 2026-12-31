@@ -4,13 +4,18 @@ Fast travel while carrying a bounty target. He rides along on your back and is
 still worth turning in at the other end. For Crimson Desert exe 1.0.0.2944,
 1.0.0.2949, 1.0.0.2976, 1.0.0.3392, 1.0.0.3424, 1.0.0.3446, 1.0.0.3460,
 1.0.0.3462, 1.0.0.3479, 1.0.0.3527, 1.0.0.3549, 1.0.0.3576, 1.0.0.3663,
-1.0.0.3732, 1.0.0.3840, 1.0.0.3850, 1.0.0.3999 or 1.0.0.4014.
+1.0.0.3732, 1.0.0.3840, 1.0.0.3850, 1.0.0.3999, 1.0.0.4014 or 1.0.0.4090.
 3392 is the DLC update and 3424 and 3446 its hotfixes. 3460 came out on 31
 October, 3462 and 3479 on 1 November, 3527 on 4 November, 3549 on 5
 November, 3576, game version 2.04.08, on 6 November and 3663, game version
 2.05.00, on 13 November. 3732 was installed on 19 November and 3840, game
 version 2.06.00, came out on 26 November. 3850, game version 2.06.01, is the
-hotfix of 30 November, 3999 is game version 2.07.00 and 4014 is 2.07.01.
+hotfix of 30 November, 3999 is game version 2.07.00, 4014 is 2.07.01 and 4090
+is 2.07.02 and 2.07.03.
+
+New in 1.0.29: the bounty stays with you on the first map teleport of a
+session as Damiane or Oongka, where 1.0.28 left him behind. The set for 4090
+is in the table too. Reported by ihatharrived. It is not tested in play.
 
 New in 1.0.28: the set for 4014. 1.0.27 finds the same addresses there by
 pattern, and 1.0.28 has them in its table. It is not tested in play. If you
@@ -132,7 +137,9 @@ client's copy of the catch check compares the handle, so 1.0.23 stops on it.
 1.0.24 knows that form and adds a set for 3850. Exe 1.0.0.3999, game
 version 2.07.00, moved them all again and dropped the class names the plugin
 used, and 1.0.27 adds a set for it. Exe 1.0.0.4014, game version 2.07.01, moved
-them without changing the code around them, and 1.0.28 adds a set for it.
+them without changing the code around them, and 1.0.28 adds a set for it. Exe
+1.0.0.4090, game versions 2.07.02 and 2.07.03, moved them once more. 1.0.28
+finds them by pattern, and 1.0.29 adds a set for it.
 
 RawUnderwear's log on 5 November came from an exe of 332,021,760 bytes, which
 is none of the builds above, and 1.0.17 stopped on it. 1.0.18 is the first

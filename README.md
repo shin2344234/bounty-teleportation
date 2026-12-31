@@ -11,8 +11,8 @@ game version 2.04.08, the patch of 6 November, on 1.0.0.3663, game
 game version 2.05.00, the patch of 13 November, on 1.0.0.3732, installed on
 19 November, on 1.0.0.3840, game version 2.06.00, the patch of 26
 November, on 1.0.0.3850, game version 2.06.01, the hotfix of 30
-November, on 1.0.0.3999, game version 2.07.00, and on 1.0.0.4014, game
-version 2.07.01. Before
+November, on 1.0.0.3999, game version 2.07.00, on 1.0.0.4014, game
+version 2.07.01, and on 1.0.0.4090, game versions 2.07.02 and 2.07.03. Before
 release, Seth carried an outlaw through a map
 teleport with 1.0.3 and with 1.0.4 on 1.0.0.2976, did it again with the 3392
 table on 1.0.0.3392, with 1.0.10 on 1.0.0.3424, and with a 1.0.11 test build
@@ -63,6 +63,13 @@ teleport on 3999 with the build that became 1.0.27.
 them did not, so the finder in 1.0.27 comes up with the same set on the 4014
 exe. 1.0.28 has that set in its table and no longer has to search. It is not
 tested in play. If you play it on 4014, please say how it went, working or not.
+
+1.0.29 keeps the bounty through the first map teleport of a session as Damiane
+or Oongka (#47). The plugin learned which body you were playing from a map
+teleport, so on the first one it didn't know yet and let the game drop him. It
+now holds on until the teleport says whose body moved. It also adds 4090, game
+versions 2.07.02 and 2.07.03, to its table. ihatharrived reported it. It is not
+tested in play.
 
 Without it the teleport goes through and the outlaw does not. Two separate
 things remove him during the confirm: the teleport releases the catch, and
