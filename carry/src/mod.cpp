@@ -13,6 +13,7 @@
 #include "game/keepcarried.h"
 #include "game/mem.h"
 #include "ini_default.h"
+#include "integrations/cmm/cmm_integration.h"
 #include "patch.h"
 #include "version.h"
 
@@ -1498,11 +1499,15 @@ namespace bp::Mod
         }
         bp::Log::Claim(BT_FILEBASE);
         g_thread = CreateThread(nullptr, 0, Worker, nullptr, 0, nullptr);
+        // CMM integration: registers with Crimson Mod Menu when it is
+        bp::cmm::Initialize();
     }
 
     void Shutdown(bool processExiting)
     {
         g_stop.store(true);
+        // Unregister from Crimson Mod Menu before any code is unloaded, so the
+        bp::cmm::Shutdown(processExiting);
         if (processExiting)
         {
             bp::Log::Shutdown();
