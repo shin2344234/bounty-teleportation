@@ -537,6 +537,8 @@ a second match somewhere the file on disk has none.
 
 ## Antivirus
 
+DeepInstinct is back on 1.0.29, alone and with the same bare MALICIOUS, at
+1/69 for the loose plugin, 1/68 for the DMM archive and 1/60 for the full one.
 1.0.28 is clean on all three files, 0/69 for the loose plugin and 0/66 for
 each archive.
 1.0.27 came back with the same three counts as 1.0.26.
