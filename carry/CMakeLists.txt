@@ -78,6 +78,13 @@ target_link_libraries(BountyTeleportation PRIVATE minhook)
 target_compile_definitions(BountyTeleportation PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 target_compile_options(BountyTeleportation PRIVATE /utf-8 /W3)
 
+# The integration is compiled into the plugin; at runtime it registers this mod
+# when CrimsonModMenu.asi is detected, and the plugin runs standalone otherwise.
+set(CMM_SDK_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include/cmm" CACHE PATH
+    "Folder containing crimson_mod_menu_api.h from the Crimson Mod Menu SDK")
+target_sources(BountyTeleportation PRIVATE src/integrations/cmm/cmm_integration.cpp)
+target_include_directories(BountyTeleportation PRIVATE "${CMM_SDK_INCLUDE}")
+
 set_target_properties(BountyTeleportation PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAME "BountyTeleportation")
 
 if(MSVC)
